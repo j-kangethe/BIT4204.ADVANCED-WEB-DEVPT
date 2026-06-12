@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOY&Eacute; Admin | Order #{{order.id}}</title>
+    <link rel="icon" href="../../static/images/VoYe.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'voye-bone': '#F9F8F6',
+                        'voye-charcoal': '#2C2C2C',
+                        'voye-taupe': '#7A7A7A',
+                        'voye-champagne': '#D4B2A7'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-voye-bone min-h-screen text-voye-charcoal">
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center md:hidden">
+                    <button class="text-voye-charcoal hover:text-voye-champagne focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex-shrink-0 flex items-center justify-center flex-1 md:flex-none">
+                    <a href="{{ url_for('dashboard') }}" class="flex items-center space-x-3 font-serif text-3xl font-medium tracking-widest text-voye-charcoal">
+                        <img src="{{ url_for('static', filename='images/VoYe.jpg') }}" alt="VOYE Logo" class="w-10 h-10 rounded-md object-cover">
+                        <span>VOY&Eacute;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex justify-between items-center mb-8 border-b border-gray-100 pb-6">
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="text-sm text-voye-taupe hover:text-voye-champagne mb-2 inline-block transition-colors"><i class="fas fa-arrow-left mr-1"></i> Back to Dashboard</a>
+                <h1 class="text-3xl font-bold tracking-tight">Order # {{order.id}}</h1>
+                <p class="text-sm text-voye-taupe mt-1">Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p')}}</p>
+            </div>
+
+            <span class="px-4 py-2 rounded-full text-sm font-bold uppercase tracking-wider
+                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                        {% elif order.status == 'Paid' %} bg-blue-100 text-blue-800
+                        {% elif order.status == 'Dispatched' %}bg-purple-100 text-purple-800
+                        {% elif order.status == 'Delivered' %} bg-green-100 text-green-800
+                        {% else %}bg-gray-200 text-gray-800{% endif %}">
+                    {{order.status}}</span>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-6 p-4 rounded-lg text-sm border-l-4 shadow-sm
+                        {% if category == 'error' %}bg-red-50 border-red-500 text-red-700
+                        {% else %}bg-green-50 border-green-500 text-green-700{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+                        <h2 class="font-bold text-lg">Items Ordered</h2>
+                    </div>
+                    
+                    <table class="w-full text-left">
+                        <thead class="text-xs uppercase tracking-widest text-voye-taupe border-b border-gray-100">
+                            <tr>
+                                <th class="px-6 py-4 font-medium">Product</th>
+                                <th class="px-6 py-4 font-medium">Price</th>
+                                <th class="px-6 py-4 font-medium text-center">Qty</th>
+                                <th class="px-6 py-4 font-medium text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for item in order.items %}
+                            <tr>
+                                <td class="px-6 py-4 flex items-center space-x-4">
+                                    <div class="h-12 w-12 rounded border border-gray-100 overflow-hidden bg-gray-50 flex-shrink-0">
+                                        {% if item.product.image_url %}
+                                            <img src="{{ url_for('static', filename=item.product.image_url) }}" class="h-full w-full object-cover">
+                                        {% else %}
+                                            <div class="h-full w-full flex items-center justify-center text-gray-300"><i class="fas fa-image"></i></div>
+                                        {% endif %}
+                                    </div>
+                                    <span class="font-medium text-sm">{{ item.product.name }}</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-voye-taupe">KSH {{ "{:,.2f}".format(item.price) }}</td>
+                                <td class="px-6 py-4 text-sm font-medium text-center">{{ item.quantity }}</td>
+                                <td class="px-6 py-4 text-sm font-bold text-right">KSH {{ "{:,.2f}".format(item.price * item.quantity) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="px-6 py-8 text-center text-voye-taupe">No items found for this order.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+                        <div class="text-right">
+                            <p class="text-sm text-voye-taupe mb-1">Total Amount</p>
+                            <p class="text-2xl font-bold text-voye-charcoal">KSH {{ "{:,.2f}".format(order.total_amount) }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="font-bold text-lg mb-6 border-b border-gray-100 pb-2">Shipment Progress</h2>
+
+                    <div class="relative pl-4">
+                        <div class="absolute left-6 top-2 bottom-2 w-0.5 bg-gray-200"></div>
+
+                        <div class="relative flex items-center mb-6">
+                            <div class="w-5 h-5 rounded-full flex items-center justify-center z-10 mr-4
+                                        {% if order.status in ['Pending', 'Paid', 'Dispatched', 'Delivered'] %}bg-voye-champagne {% else %}bg-gray-100 {% endif %}">
+                                    <i class="fas fa-check text-[10px]"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm text-voye-charcoal">Order Placed</p>
+                                <p class="text-xs text-voye-taupe">Awaiting M-PESA confirmation</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center mb-6">
+                            <div class="w-5 h-5 rounded-full flex items-center justify-center z-10 mr-4
+                                        {% if order.status in ['Paid', 'Dispatched', 'Delivered'] %}bg-voye-champagne text-white{% else %}bg-gray-200{% endif %}">
+                                    <i class="fas fa-check text-[10px]"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm text-voye-charcoal">Payment Confirmed</p>
+                                <p class="text-xs text-voye-taupe">Preparing handbag for dispatch</p>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-start mb-6">
+                            <div class="w-5 h-5 rounded-full flex items-center justify-center z-10 mr-4 mt-1
+                                        {% if order.status in ['Dispatched', 'Delivered'] %}bg-voye-champagne text-white{% else %}bg-gray-200 {% endif %}">
+                                    <i class="fas fa-motorcycle text-[10px]"></i>
+                            </div>
+                            <div class="w-full">
+                                <p class="font-medium text-sm text-voye-charcoal">Dispatched</p>
+                                {% if order.courier_name %}
+                                    <div class="mt-2 bg-gray-50 p-3 rounded border border-gray-100  text-xs">
+                                        <p><span class="text-voye-taupe">Courier/Rider: </span></p>
+                                        <p><span class="text-voye-taupe">Tracking/Phone: </span></p>
+                                    </div>
+                                {% else %}
+                                    <p class="text-xs text-voye-taupe">Awaiting rider assignment</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="relative flex items-center">
+                            <div class="w-5 h-5 rounded-full flex items-center justify-center z-10 mr-4
+                                        {% if order.status == 'Delivered' %}bg-green-500 text-white{% else %}bg-gray-200{% endif %}">
+                                        <i class="fas fa-home text-[10px]"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-sm text-voye-charcoal">Delivered</p>
+                                <p class="text-xs text-voye-taupe">Package received by customer</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="font-bold text-lg mb-4 border-b border-gray-100 pb-2">Update Delivery</h2>
+                    <form action="{{ url_for('order_details', order_id=order.id) }}" method="post" class="space-y-4">
+                        {% if csrf_token %}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% endif %}
+
+                        <div>
+                            <label for="" class="block text-xs font-medium text-voye-taupe uppercase tracking-wider mb-1">Status</label>
+                            <select name="status" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne outline-none transition-colors text-sm" id="">
+                                <option value="Pending" {% if order.status == 'Pending' %}selected{%endif%}>Pending</option>
+                                <option value="Paid" {% if order.status == 'Paid' %}selected{%endif%}>Paid</option>
+                                <option value="Dispatched" {% if order.status == 'Dispatched' %}selected{%endif%}>Dispatched</option>
+                                <option value="Delivered" {% if order.status == 'Delivered' %}selected{%endif%}>Delivered</option>
+                                <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{%endif%}>Cancelled</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="" class="block text-xs font-medium text-voye-taupe uppercase tracking-wider mb-1">Courier</label>
+                                <input type="text" name="courier_name" value="{{ order.courier_name or '' }}" placeholder="e.g. Pickup Mtaani" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne outline-none transition-colors text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-voye-taupe uppercase tracking-wider mb-1">Tracking #</label>
+                                <input type="text" name="tracking_number" value="{{ order.tracking_number or '' }}" placeholder="Phone/AWB" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne outline-none transition-colors text-sm">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-voye-charcoal hover:bg-voye-champagne text-white font-bold py-2.5 px-4 rounded-lg transition duration-300 text-sm">
+                            Save Shipment details
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="font-bold text-lg mb-4 border-b border-gray-100 pb-2">Customer Details</h2>
+
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <p class="text-voye-taupe text-xs uppercase tracking-wider mb-1">Name</p>
+                            <p class="font-medium">{{ order.buyer.full_name }}</p>
+                        </div>
+                        <div>
+                            <p class="text-voye-taupe text-xs uppercase tracking-wider mb-1">Contact Info</p>
+                            <p><a href="mailto:{{ order.buyer.email }}" class="text-voye-champagne hover:underline">{{ order.buyer.email }}</a></p>
+                            <p><a href="tel:{{ order.buyer.phone_number }}" class="text-voye-champagne hover:underline">{{ order.buyer.phone_number }}</a></p>
+                        </div>
+
+                        <div class="pt-4 mt-4 border-t border-gray-100">
+                            <p class="text-voye-taupe text-xs uppercase tracking-wider mb-1">M-PESA Receipt</p>
+                            {% if order.mpesa_receipt %}
+                                <p class="font-mono bg-gray-100 px-2 py-1 rounded inline-block text-gray-800">{{ order.mpesa_receipt }}</p>
+                            {% else %}
+                                <p class="text-yellow-600 font-medium italic"><i class="fas fa-exclamation-circle mr-1"></i> No receipt submitted yet</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+       document.addEventListener('DOMContentLoaded', function() {
+       
+        const messages = document.querySelectorAll('.flash-message');
+        
+        messages.forEach(function(msg) {
+            setTimeout(function() {
+                
+                msg.style.transition = "opacity 0.8s ease, transform 0.8s ease, margin 0.8s ease, padding 0.8s ease";
+                msg.style.opacity = "0";
+                msg.style.transform = "translateY(-10px)";
+                
+                
+                setTimeout(() => {
+                    msg.style.margin = "0";
+                    msg.style.padding = "0";
+                    msg.style.height = "0";
+                    setTimeout(() => msg.remove(), 300);
+                }, 800);
+            }, 4000);
+        });
+    });
+    
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=b, initial-scale=1.0">
+    <title>VOY&Eacute; Admin | Edit Product</title>
+    <link rel="icon" href="../../static/images/VoYe.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'voye-bone': '#F9F8F6',
+                        'voye-charcoal': '#2C2C2C',
+                        'voye-taupe': '#7A7A7A',
+                        'voye-champagne': '#D4B2A7'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-voye-bone flex h-screen overflow-hidden text-voye-charcoal">
+    <aside class="w-64 bg-voye-charcoal text-white flex flex-col shadow-2xl z-10">
+        <div class="p-6 text-center border-b border-gray-700">
+            <div class="font-serif text-4xl font-medium text-voye-champagne tracking-widest leading-none mb-1">VOY&Eacute;</div>
+            <p class="text-xs text-voye-taupe mt-1 uppercase tracking-widest font-semibold">Admin Portal</p>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+             <a href="{{ url_for('dashboard') }}" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white rounded-lg transition-colors font-medium">
+                <i class="fas fa-home w-5"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="mb-2">
+                {% set is_products_active = request.endpoint in ['products_list', 'add_product'] %}
+
+                <button id="products-toggle" class="w-full flex items-center justify-between px-4 py-3 transition-colors font-medium focus:outline-none rounded-lg
+                    {% if is_products_active %} bg-voye-champagne text-white {% else %} text-gray-300 hover:bg-gray-800 hover:text-white {% endif %}">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-shopping-bag w-5 text-center"></i>
+                        <span>Products</span>
+                    </div>
+                    <i id="products-chevron" class="fas fa-chevron-down text-xs transition-transform duration-300 {% if is_products_active %}rotate-180 opacity-100{% else %}opacity-50{% endif %}"></i>
+                </button>
+
+                <div id="products-submenu" class="{% if is_products_active %}flex{% else %}hidden{% endif %} flex-col mt-1 pl-12 space-y-2 mb-4">
+                    <a href="{{ url_for('products_list') }}" class="text-sm transition-colors py-1 
+                        {% if request.endpoint == 'products_list' %}text-white font-semibold{% else %}text-gray-400 hover:text-white{% endif %}">
+                        <i class="fas fa-list text-xs mr-2 {% if request.endpoint == 'products_list' %}opacity-100{% else %}opacity-50{% endif %}"></i> View All
+                    </a>
+                    <a href="{{ url_for('add_product') }}" class="text-sm transition-colors py-1 
+                        {% if request.endpoint == 'add_product' %}text-white font-semibold{% else %}text-gray-400 hover:text-white{% endif %}">
+                        <i class="fas fa-plus text-xs mr-2 {% if request.endpoint == 'add_product' %}opacity-100{% else %}opacity-50{% endif %}"></i> Add New Product
+                    </a>
+                </div>
+            </div>
+            <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white rounded-lg transition-colors font-medium">
+                <i class="fas fa-shopping-cart w-5"></i>
+                <span>Orders</span>
+            </a>
+            <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white rounded-lg transition-colors font-medium">
+                <i class="fas fa-users w-5"></i>
+                <span>Customers</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-700">
+            <div class="px-4 mb-4 text-sm text-gray-400">
+                Logged in as:<br>
+                <span class="text-white font-semibold">{{ current_user.fullname }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="flex items-center space-x-3 px-4 py-2 text-red-400 hover:text-red-300 hover:bg-gray-800 rounded-lg transition-colors">
+                <i class="fas fa-sign-out-alt w-5"></i>
+                <span>Sign Out</span>
+            </a>
+        </div>
+    </aside>
+    
+
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+        <header class="bg-white shadow-sm px-8 py-5 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <a href="{{ url_for('products_list') }}" class="text-gray-400 hover:text-voye-charcoal transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h1 class="text-2xl font-bold tracking-tight">Edit Product</h1>
+            </div>
+        </header>
+    </main>
+</body>
+</html>

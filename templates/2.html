@@ -1,0 +1,21 @@
+@login_manager.user_loader
+def load_user(session_token):
+    # Ensure session_token exists and is in the expected format
+    if not session_token or '_' not in session_token:
+        return None
+
+    try:
+        user_type, user_id = session_token.split('_', 1)
+        user_id = int(user_id) # Convert early to catch non-integer errors
+        
+        if user_type == 'admin':
+            return Admin.query.get(user_id)
+        
+        elif user_type == 'customer':
+            return Customer.query.get(user_id)
+            
+    except (ValueError, TypeError):
+        # Handles cases where user_id isn't an integer or split fails
+        return None
+        
+    return None

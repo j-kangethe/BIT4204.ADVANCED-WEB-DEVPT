@@ -1,26 +1,254 @@
-<div class="mb-2">
-    {% set is_products_active = request.endpoint in ['products_list', 'add_product'] %}
-    
-    <button id="products-toggle" class="w-full flex items-center justify-between px-4 py-3 transition-colors font-medium focus:outline-none rounded-lg
-        {% if is_products_active %} bg-gray-800 text-white {% else %} text-gray-300 hover:bg-gray-800 hover:text-white {% endif %}">
-        <div class="flex items-center space-x-3">
-            <i class="fas fa-shopping-bag w-5 text-center"></i>
-            <span>Products</span>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOYÉ | Admin Registration</title>
+    <link rel="icon" href="../../static/images/VoYe.jpg" style="border-radius: 30px;">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'voye-bone': '#F9F8F6',
+                        'voye-charcoal': '#2C2C2C',
+                        'voye-taupe': '#7A7A7A',
+                        'voye-champagne': '#D4B2A7'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-voye-charcoal min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-voye-bone rounded-xl shadow-2xl p-8">
+        <div class="text-center mb-8">
+            <div class="font-serif text-5xl font-medium text-voye-champagne tracking-widest leading-none mb-1">VOYÉ</div>
+            <p class="text-sm text-voye-taupe mt-1 uppercase tracking-widest font-semibold">Admin Registration</p>
         </div>
-        <i id="products-chevron" class="fas fa-chevron-down text-xs transition-transform duration-300 {% if is_products_active %}rotate-180 opacity-100{% else %}opacity-50{% endif %}"></i>
-    </button>
-    
-    <div id="products-submenu" class="{% if is_products_active %}flex{% else %}hidden{% endif %} flex-col mt-1 pl-12 space-y-2 mb-4">
-        
-        <a href="{{ url_for('products_list') }}" class="text-sm transition-colors py-1 
-            {% if request.endpoint == 'products_list' %}text-white font-semibold{% else %}text-gray-400 hover:text-white{% endif %}">
-            <i class="fas fa-list text-xs mr-2 {% if request.endpoint == 'products_list' %}opacity-100{% else %}opacity-50{% endif %}"></i> View All
-        </a>
 
-        <a href="{{ url_for('add_product') }}" class="text-sm transition-colors py-1 
-            {% if request.endpoint == 'add_product' %}text-white font-semibold{% else %}text-gray-400 hover:text-white{% endif %}">
-            <i class="fas fa-plus text-xs mr-2 {% if request.endpoint == 'add_product' %}opacity-100{% else %}opacity-50{% endif %}"></i> Add New Product
-        </a>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message p-4 rounded-lg text-sm border-l-4 shadow-sm mb-4
+                            {% if category == 'error' %}bg-red-50 border-red-500 text-red-700
+                            {% else %}bg-green-50 border-green-500 text-green-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+        {% endwith %}
 
+        <form action="/register" method="post" class="space-y-5" id="registrationForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Full Name -->
+            <div>
+                <label for="fullname" class="block text-sm font-medium text-voye-charcoal mb-1">Full Name:</label>
+                <input type="text" id="fullname" name="fullname" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="Jane Doe" required>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-fullname"></p>
+            </div>
+            
+            <!-- Email -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-voye-charcoal mb-1">Email:</label>
+                <input type="email" id="email" name="email" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="jane.doe@example.com" required>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-email"></p>
+            </div>
+
+            <!-- Phone Number -->
+            <div>
+                <label for="phone_number" class="block text-sm font-medium text-voye-charcoal mb-1">Phone Number:</label>
+                <input type="tel" id="phone_number" name="phone_number" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="0712345678" required>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-phone"></p>
+            </div>
+
+            <!-- Password with Strength Checker -->
+            <div>
+                <label for="password" class="block text-sm font-medium text-voye-charcoal mb-1">Password:</label>
+                <div class="relative">
+                    <input type="password" id="password" name="password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors pr-10" placeholder="••••••••" required>
+                    <button type="button" id="togglePassword" class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-voye-charcoal focus:outline-none">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+                
+                <!-- Password Strength UI -->
+                <div class="mt-2 hidden" id="strength-container">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-xs font-medium text-voye-taupe" id="strength-text">Password Strength</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                        <div class="bg-red-500 h-1.5 rounded-full transition-all duration-300" id="strength-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-password"></p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="confirm_password" class="block text-sm font-medium text-voye-charcoal mb-1">Confirm Password:</label>
+                <div class="relative">
+                    <input type="password" id="confirm_password" name="confirm_password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="••••••••" required>
+                </div>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-confirm"></p>
+            </div>
+
+            <button type="submit" class="w-full bg-voye-champagne hover:bg-voye-taupe text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                Register
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-voye-taupe mt-6">
+            Already have an account? <a href="/login" class="text-voye-champagne hover:text-voye-taupe font-semibold">Login here</a>
+        </p>
     </div>
-</div>
+    
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- 1. Flash Message Animation ---
+        const messages = document.querySelectorAll('.flash-message');
+        messages.forEach(function(msg) {
+            setTimeout(function() {
+                msg.style.transition = "opacity 0.8s ease, transform 0.8s ease, margin 0.8s ease, padding 0.8s ease";
+                msg.style.opacity = "0";
+                msg.style.transform = "translateY(-10px)";
+                setTimeout(() => {
+                    msg.style.margin = "0";
+                    msg.style.padding = "0";
+                    msg.style.height = "0";
+                    setTimeout(() => msg.remove(), 300);
+                }, 800);
+            }, 4000); 
+        });
+
+        // --- 2. Password Visibility Toggle ---
+        const toggleBtn = document.getElementById('togglePassword');
+        const passInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        toggleBtn.addEventListener('click', function() {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+        // --- 3. Password Strength Checker (For Fig 2) ---
+        const strengthContainer = document.getElementById('strength-container');
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.getElementById('strength-text');
+
+        passInput.addEventListener('input', function() {
+            const val = passInput.value;
+            
+            // Show/hide meter
+            if (val.length > 0) {
+                strengthContainer.classList.remove('hidden');
+            } else {
+                strengthContainer.classList.add('hidden');
+            }
+
+            // Calculate score
+            let strength = 0;
+            if (val.length >= 8) strength += 25; // Length
+            if (val.match(/[A-Z]/)) strength += 25; // Uppercase
+            if (val.match(/[0-9]/)) strength += 25; // Number
+            if (val.match(/[^a-zA-Z0-9]/)) strength += 25; // Special Character
+
+            strengthBar.style.width = strength + '%';
+
+            // Update UI based on score
+            if (strength <= 25) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-red-500';
+                strengthText.innerText = 'Weak - Need 8+ chars & numbers';
+                strengthText.className = 'text-xs font-medium text-red-500';
+            } else if (strength <= 50) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-yellow-500';
+                strengthText.innerText = 'Fair - Add an uppercase letter';
+                strengthText.className = 'text-xs font-medium text-yellow-500';
+            } else if (strength <= 75) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-blue-400';
+                strengthText.innerText = 'Good - Add a special symbol';
+                strengthText.className = 'text-xs font-medium text-blue-400';
+            } else {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-green-500';
+                strengthText.innerText = 'Strong Password';
+                strengthText.className = 'text-xs font-medium text-green-500';
+            }
+        });
+
+        // --- 4. Form Submission Validation (For Fig 1) ---
+        const form = document.getElementById('registrationForm');
+        
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+
+            // Reset all error messages
+            document.querySelectorAll('.error-text').forEach(el => {
+                el.classList.add('hidden');
+                el.innerText = '';
+            });
+
+            // Name Validation
+            const name = document.getElementById('fullname').value.trim();
+            if (name === '') {
+                showError('error-fullname', 'Full Name cannot be empty.');
+                isValid = false;
+            }
+
+            // Email Validation (Regex check)
+            const email = document.getElementById('email').value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email === '') {
+                showError('error-email', 'Email cannot be empty.');
+                isValid = false;
+            } else if (!emailPattern.test(email)) {
+                showError('error-email', 'Please enter a valid email address.');
+                isValid = false;
+            }
+
+            // Phone Validation
+            const phone = document.getElementById('phone_number').value.trim();
+            if (phone === '') {
+                showError('error-phone', 'Phone Number cannot be empty.');
+                isValid = false;
+            }
+
+            // Password Validation
+            const pass = passInput.value;
+            if (pass.length < 8) {
+                showError('error-password', 'Password must be at least 8 characters long.');
+                isValid = false;
+            }
+
+            // Confirm Password Match
+            const confirmPass = document.getElementById('confirm_password').value;
+            if (pass !== confirmPass) {
+                showError('error-confirm', 'Passwords do not match.');
+                isValid = false;
+            }
+
+            // Prevent form submission if any validation fails
+            if (!isValid) {
+                e.preventDefault(); 
+            }
+        });
+
+        // Helper function to show errors
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.innerText = message;
+            errorElement.classList.remove('hidden');
+        }
+    });
+</script>
+</body>
+</html>

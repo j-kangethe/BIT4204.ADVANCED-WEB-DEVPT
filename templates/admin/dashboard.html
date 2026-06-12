@@ -146,39 +146,45 @@
                 </div>
                 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-gray-50 text-voye-taupe text-xs uppercase tracking-wider">
-                                <th class="px-6 py-4 font-medium">Order ID</th>
-                                <th class="px-6 py-4 font-medium">Date</th>
-                                <th class="px-6 py-4 font-medium">Total (KSH)</th>
-                                <th class="px-6 py-4 font-medium">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-sm divide-y divide-gray-100">
-                            {% if recent_orders %}
-                                {% for order in recent_orders %}
-                                <tr class="hover:bg-gray-50 transition-colors">
-                                    <td class="px-6 py-4 font-medium">#{{ order.id }}</td>
-                                    <td class="px-6 py-4 text-voye-taupe">{{ order.created_at.strftime('%Y-%m-%d') }}</td>
-                                    <td class="px-6 py-4 font-medium">{{ order.total_amount }}</td>
-                                    <td class="px-6 py-4">
-                                        <span class="px-3 py-1 text-xs font-semibold rounded-full 
-                                            {% if order.status == 'Pending' %} bg-yellow-100 text-yellow-800 
-                                            {% else %} bg-green-100 text-green-800 {% endif %}">
-                                            {{ order.status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr>
-                                    <td colspan="4" class="px-6 py-8 text-center text-voye-taupe">No orders yet. They will appear here once customers checkout.</td>
-                                </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-gray-50 text-voye-taupe text-xs uppercase tracking-wider">
+                <th class="px-6 py-4 font-medium">Order ID</th>
+                <th class="px-6 py-4 font-medium">Date</th>
+                <th class="px-6 py-4 font-medium">Total (KSH)</th>
+                <th class="px-6 py-4 font-medium">Status</th>
+                <th class="px-6 py-4 font-medium text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody class="text-sm divide-y divide-gray-100">
+            {% if recent_orders %}
+                {% for order in recent_orders %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 font-medium">#{{ order.id }}</td>
+                    <td class="px-6 py-4 text-voye-taupe">{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td class="px-6 py-4 font-medium">{{ order.total_amount }}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full 
+                            {% if order.status == 'Pending' %} bg-yellow-100 text-yellow-800 
+                            {% else %} bg-green-100 text-green-800 {% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="{{ url_for('order_details', order_id=order.id) }}" class="font-medium text-gray-600 hover:text-black hover:underline transition-colors">
+                            View details &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-8 text-center text-voye-taupe">No orders yet. They will appear here once customers checkout.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
             </div>
 
         </div>
@@ -209,6 +215,9 @@
             }, 4000);
         });
     });
+    
+   
+    
     document.addEventListener('DOMContentLoaded', function() {
         const toggleBtn = document.getElementById('products-toggle');
         const submenu = document.getElementById('products-submenu');

@@ -3,9 +3,400 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>VOY&Eacute; | BeyondStyle</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/VoYe.jpg') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'voye-bone': '#F9F8F6',
+                        'voye-charcoal': '#2C2C2C',
+                        'voye-taupe': '#7A7A7A',
+                        'voye-champagne': '#D4B2A7'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Smooth hover effect for product images */
+        .product-card:hover .product-img { transform: scale(1.05); }
+    </style>
 </head>
-<body>
-    <a href="/register">Register</a>
+<body class="bg-voye-bone text-voye-charcoal min-h-screen flex flex-col">
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center md:hidden">
+                    <button class="text-voye-charcoal hover:text-voye-champagne focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex-shrink-0 flex items-center justify-center flex-1 md:flex-none">
+                    <a href="{{ url_for('index') }}" class="flex items-center space-x-3 font-serif text-3xl font-medium tracking-widest text-voye-charcoal">
+                        <img src="{{ url_for('static', filename='images/VoYe.jpg') }}" alt="VOYE Logo" class="w-10 h-10 rounded-md object-cover">
+                        <span>VOY&Eacute;</span>
+                    </a>
+                </div>
+
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="{{ url_for('index') }}" class="text-sm font-medium text-voye-charcoal hover:text-voye-champagne transition-colors">Shop</a>
+                    <a href="#" class="text-sm font-medium text-voye-taupe hover:text-voye-champagne transition-colors">Collections</a>
+                    <a href="#" class="text-sm font-medium text-voye-taupe hover:text-voye-champagne transition-colors">About</a>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <a href="#" class="text-voye-charcoal hover:text-voye-champagne transition-colors">
+                        <i class="far fa-user text-lg"></i>
+                    </a>
+
+                    <button onclick="fetchAndRenderCart(true)" class="text-voye-charcoal hover:text-voye-champagne transition-colors relative focus:outline-none">
+                        <i class="fas fa-shopping-bag text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-2 -right-2 bg-voye-champagne text-white text-[10px] font-bold px-1.5 py-.05 rounded-full">
+                            {{ cart_total}}
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+
+    <div class="relative w-full h-[70vh] min-h-[500px] overflow-hidden group">
+        <div id="carousel" class="flex w-full h-full transition-transform duration-700 ease-in-out">
+
+            <div class="w-full h-full flex-shrink-0 relative">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070" class="w-full h-full object-cover" alt="Fashion">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex flex-col items-center justify-center text-center px-4">
+                    <h1 class="font-serif text-5xl md:text-7xl text-white mb-4 tracking-wide drop-shadow-lg">BeyondStyle</h1>
+                    <p class="text-voye-champagne tracking-widest uppercase text-sm md:text-base font-bold mb-8 drop-shadow-md">Elevate Your Everyday Essentials</p>
+                    <a href="#" class="bg-white text-voye-charcoal px-8 py-3 text-sm font-semibold hover:bg-voye-champagne hover:text-white transition-colors">Shop Collection</a>
+                </div>
+            </div>
+
+            <div class="w-full h-full flex-shrink-0 relative">
+                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?q=80&w=2071" class="w-full h-full object-cover" alt="Accessories">
+                <div class="absolute inset-0 bg-black bg-opacity-30 flex flex-col items-center justify-center text-center px-4">
+                    <h1 class="font-serif text-5xl md:text-7xl text-white mb-4 tracking-wide drop-shadow-lg">Autumn Edit</h1>
+                    <p class="text-voye-bone tracking-widest uppercase text-sm md:text-base font-bold mb-8 drop-shadow-md">Discover the seasonal wardrobe</p>
+                    <a href="#" class="bg-voye-charcoal text-white px-8 py-3 text-sm font-semibold hover:bg-black transition-colors">Explore Now</a>
+                </div>
+            </div>
+
+            <div class="w-full h-full flex-shrink-0 relative bg-voye-charcoal">
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                    <h1 class="font-serif text-5xl md:text-7xl text-voye-champagne mb-4 tracking-wide">Timeless Elegance</h1>
+                    <p class="text-voye-taupe tracking-widest uppercase text-sm md:text-base font-medium mb-8">Crafted for the modern minimalist</p>
+                    <a href="#" class="border-2 border-voye-champagne text-voye-champagne px-8 py-3 text-sm font-semibold hover:bg-voye-champagne hover:text-white transition-colors">View Lookbook</a>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center bg-white bg-opacity-50 hover:bg-opacity-100 text-voye-charcoal rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300">
+            <i class="fas fa-chevron-left text-xl"></i>
+        </button>
+
+        <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center bg-white bg-opacity-50 hover:bg-opacity-100 text-voye-charcoal rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300">
+            <i class="fas fa-chevron-right text-xl"></i>
+        </button>
+
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-3">
+            <button onclick="goToSlide(0)" class="slide-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
+            <button onclick="goToSlide(1)" class="slide-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
+            <button onclick="goToSlide(2)" class="slide-dot w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
+        </div>
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 w-full">
+        <div class="flex justify-between items-end mb-8 border-b border-gray-200 pb-4">
+            <h2 class="text-2xl font-serif text-voye-charcoal">Latest Arrivals</h2>
+            <span class="text-sm text-voye-taupe">{{products|length}} Products</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-12">
+
+            {% if products %}
+                {% for product in products %}
+                    <div class="group product-card cursor-pointer">
+
+                        <div class="w-full aspect-square bg-gray-50 rounded-xl overflow-hidden relative shadow-sm mb-4">
+                            {% if product.images %}
+                                <img src="{{ url_for('static', filename=product.images[0].image_path) }}" alt="{{ product.name }}"
+                                    class="product-img w-full h-full object-cover object-center transition-transform duration-500">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <i class="fas fa-image text-gray-300 text-4xl"></i>
+                                </div>
+                            {% endif %}
+
+                            {% if product.stock_quantity <= 0 %}
+                                <div class="absolute top-3 left-3">
+                                    <span class="bg-white text-voye-charcoal text-xs font-bold tracking-widest uppercase px-3 py-1.5 rounded shadow-sm">Sold Out</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <button onclick="toggleWishlist({{product.id }}, this)" class="w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center transition-colors 
+                                    {% if product.id in wishlist %} text-red-500 {% else %} text-voye-charcoal hover:bg-red-50 hover:text-red-500 {% endif %}" 
+                                    title="Save for later">
+                                    <i class="{% if product.id in wishlist %} fas {% else %} far {% endif %} fa-heart text-lg pt-0.5 heart-icon"></i>
+                                </button>
+
+                                {% if product.stock_quantity > 0 %}
+                                    <button onclick="addToCart({{ product.id }}, this)" class="w-10 h-10 bg-voye-charcoal text-white rounded-full shadow-lg flex items-center justify-center hover:bg-black transition-colors" title="Add to Bag">
+                                        <i class="fas fa-shopping-bag text-lg pb-0.5 bag-icon"></i>
+                                    </button>
+                                {% else %}
+                                    <button class="w-10 h-10 bg-gray-200 text-gray-400 rounded-full shadow-lg flex items-center justify-center cursor-not-allowed" title="Out of Stock" disabled>
+                                        <i class="fas fa-shopping-bag text-lg pb-0.5 opacity-50"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-sm font-medium text-voye-charcoal mb-1">{{ product.name }}</h3>
+                            <p class="text-sm font-semibold text-voye-taupe">KSH {{ product.price }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-span-full py-20 text-center text-voye-taupe">
+                    <i class="fas fa-box-open text-4xl mb-4 opacity-50"></i>
+                    <p class="text-lg">We are currently restocking our shelves. Check back soon!</p>
+                </div>
+            {% endif %}                    
+        </div>
+    </main>
+
+
+    <footer class="bg-white border-t border-gray-200 py-12 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="font-serif text-2xl text-voye-charcoal tracking-widest mb-6">VOY&Eacute;</h2>
+            
+            <div class="flex justify-center space-x-6 mb-8">
+                <a href="https://www.instagram.com/voye_ke/" target="_blank" class="text-gray-400 hover:text-voye-champagne text-xl"><i class="fab fa-instagram"></i></a>
+                <a href="https://l.instagram.com/?u=https%3A%2F%2Fwww.tiktok.com%2F%40voye_ke%3F_r%3D1%26_t%3DZS-93iOUSXau17%26fbclid%3DPAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQMMjU2MjgxMDQwNTU4AAGnxmoS9osKCsGunX1elUz0fXbbizgoFX_8i_8BcFTY0lp6YAnbJbRPv5iYdjM_aem_XuKrjPg581nTeEbF0-Zu2g&e=AT5hEOOGPOxsUw5aKpqemQ7Q3U9feKFfCWaIfXrkrrBG4fw_klrpz4Q66i6ZqcvxMK1It8FARStUNi0YwEuB4U_j8N2zONYE-C96DuAGZA" target="_blank" class="text-gray-400 hover:text-voye-champagne text-xl"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.threads.net/@voye_ke" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-voye-champagne text-xl transition-colors">
+                    <i class="fab fa-threads"></i>
+                </a>
+            </div>
+            <p class="text-sm text-voye-taupe">&copy; 2026 VOY&Eacute; Store. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="side-cart-overlay" onclick="closeSideCart()" class="fixed inset-0 bg-black bg-opacity-50 z-[55] hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="side-cart" class="fixed inset-y-0 right-0 w-80 sm:w-96 bg-white shadow-2xl z-[60] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-white">
+            <h2 class="font-serif text-xl text-voye-charcoal">Your Cart (<span id="side-cart-count">0</span>)</h2>
+            <button onclick="closeSideCart()" class="text-gray-400 hover:text-voye-charcoal transition-colors"><i class="fas fa-times text-xl"></i></button>
+        </div>
+
+        <div id="side-cart-items" class="flex-grow overflow-y-auto p-6 space-y-6">
+        </div>
+        
+        <div class="p-6 border-t border-[#E5E0D8] bg-[#FAF8F1]">
+            <div class="flex justify-between items-end mb-1">
+                <span class="font-serif text-sm text-voye-charcoal">Estimated total</span>
+                <span id="side-cart-subtotal" class="font-serif text-sm text-voye-charcoal">Ksh0.00</span>
+            </div>
+            <p class="text-[13px] text-gray-500 mb-6 font-serif">
+                Taxes and <span class="text-[#5A0B26]">shipping</span> calculated at checkout. <br>
+            </p>
+            <a href="/checkout"  class="block w-full text-center bg-[#5A0B26] text-white py-4 rounded-2xl hover:bg-[#40081B] transition-colors font-serif text-lg tracking-wide">
+                Check out
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slider = document.getElementById('carousel');
+        const totalSlides = slider.children.length;
+        const dots = document.querySelectorAll('.slide-dot');
+        let slideInterval;
+
+        function updateSlider(){
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+            dots.forEach((dot, index) => {
+                 if (index === currentSlide) {
+                    dot.classList.remove('bg-opacity-50');
+                    dot.classList.add('w-8'); // Stretches the active dot to look like a pill
+                } else {
+                    dot.classList.add('bg-opacity-50');
+                    dot.classList.remove('w-8');
+                }
+            });
+        }
+
+        function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        updateSlider();
+        resetInterval();
+    }
+
+    function prevSlide() {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateSlider();
+        resetInterval();
+    }
+
+    function goToSlide(index) {
+        currentSlide = index;
+        updateSlider();
+        resetInterval();
+    }
+
+   
+    function startInterval() {
+        slideInterval = setInterval(nextSlide, 5000);
+    }
+
+    function resetInterval() {
+        clearInterval(slideInterval);
+        startInterval(); 
+    }
+
+    // Start it up!
+    updateSlider();
+    startInterval();
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    function toggleWishlist(productId, btnElement) {
+        fetch(`/toggle-wishlist/${productId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                const icon = btnElement.querySelector('.heart-icon');
+                if (data.is_liked) {
+                    // Turn it solid red
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    btnElement.classList.add('text-red-500');
+                    btnElement.classList.remove('text-voye-charcoal');
+                } else {
+                    // Turn it back to an outline
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    btnElement.classList.remove('text-red-500');
+                    btnElement.classList.add('text-voye-charcoal');
+                }
+            }
+        });
+    }
+   // 1. The Engine: Fetches cart data and draws the HTML inside the drawer
+    function fetchAndRenderCart(openDrawer = false) {
+        fetch('/get-cart')
+        .then(res => res.json())
+        .then(data => {
+            // Update the counters
+            document.getElementById('cart-badge').innerText = data.total_items;
+            document.getElementById('side-cart-count').innerText = data.total_items;
+            document.getElementById('side-cart-subtotal').innerText = `KSH ${data.subtotal.toFixed(2)}`;
+
+            const container = document.getElementById('side-cart-items');
+            
+            // If empty, show a nice message
+            if (data.items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <i class="fas fa-shopping-bag text-4xl text-gray-200 mb-4"></i>
+                        <p class="text-voye-taupe">Your bag is empty.</p>
+                    </div>`;
+            } else {
+                // Loop through items and draw the HTML!
+                container.innerHTML = data.items.map(item => `
+                    <div class="flex gap-4">
+                        <img src="${item.image || '#'}" class="w-20 h-20 object-cover rounded-md bg-gray-50 border border-gray-100 flex-shrink-0">
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <h4 class="text-sm font-semibold text-voye-charcoal leading-tight pr-2">${item.name}</h4>
+                                    <button onclick="updateSideCart(${item.id}, 'remove')" class="text-gray-400 hover:text-red-500 transition-colors"><i class="fas fa-trash-alt text-xs"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-end mt-2">
+                                <div class="flex items-center border border-gray-200 rounded">
+                                    <button onclick="updateSideCart(${item.id}, 'decrease')" class="px-2 py-0.5 text-gray-500 hover:text-voye-charcoal hover:bg-gray-50 transition">-</button>
+                                    <span class="px-2 py-0.5 text-xs font-medium text-voye-charcoal border-l border-r border-gray-200">${item.quantity}</span>
+                                    <button onclick="updateSideCart(${item.id}, 'increase')" class="px-2 py-0.5 text-gray-500 hover:text-voye-charcoal hover:bg-gray-50 transition">+</button>
+                                </div>
+                                <p class="text-sm font-bold text-voye-charcoal">KSH ${item.total}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Slide the drawer open if requested
+            if (openDrawer) {
+                const overlay = document.getElementById('side-cart-overlay');
+                const cart = document.getElementById('side-cart');
+                overlay.classList.remove('hidden');
+                setTimeout(() => {
+                    overlay.classList.remove('opacity-0');
+                    cart.classList.remove('translate-x-full');
+                }, 10);
+            }
+        });
+    }
+
+    // 2. Add item to cart, then trigger the engine
+    function addToCart(productId, btnElement) {
+        const icon = btnElement.querySelector('.bag-icon');
+        icon.classList.add('scale-125', 'text-voye-champagne');
+        setTimeout(() => icon.classList.remove('scale-125', 'text-voye-champagne'), 200);
+
+        fetch(`/add-to-cart/${productId}`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                fetchAndRenderCart(true); // Fetch updated data AND open the drawer
+            }
+        });
+    }
+
+    // 3. The +/-/Trash buttons inside the drawer use this!
+    function updateSideCart(productId, action) {
+        fetch(`/update-cart/${productId}`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: action })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                fetchAndRenderCart(false); // Fetch updated data, but leave the drawer open
+            }
+        });
+    }
+
+    function closeSideCart() {
+        const overlay = document.getElementById('side-cart-overlay');
+        const cart = document.getElementById('side-cart');
+        overlay.classList.add('opacity-0');
+        cart.classList.add('translate-x-full');
+        setTimeout(() => { overlay.classList.add('hidden'); }, 300);
+    }
+     </script>
 </body>
 </html>

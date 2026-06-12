@@ -63,17 +63,32 @@
                 <input type="tel" id="phone_number" name="phone_number" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="0712345678" required>
             </div>
 
-            <div>
+           <div>
                 <label for="password" class="block text-sm font-medium text-voye-charcoal mb-1">Password:</label>
-                <input type="password" id="password" name="password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="••••••••" required>
-                <button type="button" id="togglePassword" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer;">
-                    👁️
-                </button>   
-            </div>
+                <div class="relative">
+                    <input type="password" id="password" name="password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors pr-10" placeholder="••••••••" required>
+                    <button type="button" id="togglePassword" class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-voye-charcoal focus:outline-none">
+                        <i class="fas fa-eye" id="eyeIcon"></i>
+                    </button>
+                </div>
+
+                <div class="mt-2 hidden" id="strength-container">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-xs font-medium text-voye-taupe" id="strength-text">Password Strength</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                        <div class="bg-red-500 h-1.5 rounded-full transition-all duration-300" id="strength-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-password"></p>
+           </div>
 
             <div>
                 <label for="confirm_password" class="block text-sm font-medium text-voye-charcoal mb-1">Confirm Password:</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="••••••••" required>
+                <div class="relative">
+                    <input type="password" id="confirm_password" name="confirm_password" class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-voye-champagne focus:border-voye-champagne outline-none transition-colors" placeholder="••••••••" required>
+                </div>
+                <p class="text-red-500 text-xs mt-1 hidden error-text" id="error-confirm"></p>
             </div>
 
             <button type="submit" class="w-full bg-voye-champagne hover:bg-voye-taupe text-white font-bold py-3 px-4 rounded-lg transition-colors">
@@ -88,25 +103,142 @@
     
     <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Find all divs with our new 'flash-message' class
-        const messages = document.querySelectorAll('.flash-message');
         
+        // --- 1. Flash Message Animation ---
+        const messages = document.querySelectorAll('.flash-message');
         messages.forEach(function(msg) {
             setTimeout(function() {
-                // Smooth fade out
                 msg.style.transition = "opacity 0.8s ease, transform 0.8s ease, margin 0.8s ease, padding 0.8s ease";
                 msg.style.opacity = "0";
-                msg.style.transform = "translateY(-10px)"; // Slight lift effect
-                
-                // After the fade, collapse the element so it doesn't take up space
+                msg.style.transform = "translateY(-10px)";
                 setTimeout(() => {
                     msg.style.margin = "0";
                     msg.style.padding = "0";
                     msg.style.height = "0";
                     setTimeout(() => msg.remove(), 300);
                 }, 800);
-            }, 4000); // Display for 4 seconds before starting fade
+            }, 4000); 
         });
+
+        // --- 2. Password Visibility Toggle ---
+        const toggleBtn = document.getElementById('togglePassword');
+        const passInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        toggleBtn.addEventListener('click', function() {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+        });
+
+        // --- 3. Password Strength Checker (For Fig 2) ---
+        const strengthContainer = document.getElementById('strength-container');
+        const strengthBar = document.getElementById('strength-bar');
+        const strengthText = document.getElementById('strength-text');
+
+        passInput.addEventListener('input', function() {
+            const val = passInput.value;
+            
+            // Show/hide meter
+            if (val.length > 0) {
+                strengthContainer.classList.remove('hidden');
+            } else {
+                strengthContainer.classList.add('hidden');
+            }
+
+            // Calculate score
+            let strength = 0;
+            if (val.length >= 8) strength += 25; // Length
+            if (val.match(/[A-Z]/)) strength += 25; // Uppercase
+            if (val.match(/[0-9]/)) strength += 25; // Number
+            if (val.match(/[^a-zA-Z0-9]/)) strength += 25; // Special Character
+
+            strengthBar.style.width = strength + '%';
+
+            // Update UI based on score
+            if (strength <= 25) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-red-500';
+                strengthText.innerText = 'Weak - Need 8+ chars & numbers';
+                strengthText.className = 'text-xs font-medium text-red-500';
+            } else if (strength <= 50) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-yellow-500';
+                strengthText.innerText = 'Fair - Add an uppercase letter';
+                strengthText.className = 'text-xs font-medium text-yellow-500';
+            } else if (strength <= 75) {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-blue-400';
+                strengthText.innerText = 'Good - Add a special symbol';
+                strengthText.className = 'text-xs font-medium text-blue-400';
+            } else {
+                strengthBar.className = 'h-1.5 rounded-full transition-all duration-300 bg-green-500';
+                strengthText.innerText = 'Strong Password';
+                strengthText.className = 'text-xs font-medium text-green-500';
+            }
+        });
+
+        // --- 4. Form Submission Validation (For Fig 1) ---
+        const form = document.getElementById('registrationForm');
+        
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+
+            // Reset all error messages
+            document.querySelectorAll('.error-text').forEach(el => {
+                el.classList.add('hidden');
+                el.innerText = '';
+            });
+
+            // Name Validation
+            const name = document.getElementById('fullname').value.trim();
+            if (name === '') {
+                showError('error-fullname', 'Full Name cannot be empty.');
+                isValid = false;
+            }
+
+            // Email Validation (Regex check)
+            const email = document.getElementById('email').value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (email === '') {
+                showError('error-email', 'Email cannot be empty.');
+                isValid = false;
+            } else if (!emailPattern.test(email)) {
+                showError('error-email', 'Please enter a valid email address.');
+                isValid = false;
+            }
+
+            // Phone Validation
+            const phone = document.getElementById('phone_number').value.trim();
+            if (phone === '') {
+                showError('error-phone', 'Phone Number cannot be empty.');
+                isValid = false;
+            }
+
+            // Password Validation
+            const pass = passInput.value;
+            if (pass.length < 8) {
+                showError('error-password', 'Password must be at least 8 characters long.');
+                isValid = false;
+            }
+
+            // Confirm Password Match
+            const confirmPass = document.getElementById('confirm_password').value;
+            if (pass !== confirmPass) {
+                showError('error-confirm', 'Passwords do not match.');
+                isValid = false;
+            }
+
+            // Prevent form submission if any validation fails
+            if (!isValid) {
+                e.preventDefault(); 
+            }
+        });
+
+        // Helper function to show errors
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.innerText = message;
+            errorElement.classList.remove('hidden');
+        }
     });
 </script>
 </body>
